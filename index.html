@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TWELVE KEI · 你属于哪一系的情感人设？</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --bg:#fbeaf0; --paper:#fff6f9; --pink:#d4537e;
+    --blue:#378add; --purple:#534ab7; --amber:#ef9f27; --line:2.5px solid var(--ink);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; justify-content:center;
+  }
+  #app{width:100%;max-width:480px;min-height:100vh;position:relative;padding:0 18px 50px}
+  .deco{position:absolute;font-weight:900;opacity:.9;user-select:none}
+  .page{display:none;animation:pop .4s ease}
+  .page.on{display:block}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .card{background:var(--paper);border:var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  .btn{display:block;width:100%;margin-top:24px;padding:15px;border:var(--line);border-radius:14px;
+    font-size:17px;font-weight:900;color:#fff;background:var(--pink);cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);transition:.15s;font-family:inherit}
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.dis{background:#d8c7d2;color:#fff;box-shadow:4px 4px 0 #b9a8b3}
+  .note{margin-top:12px;font-size:12px;color:#8a5a72;text-align:center;line-height:1.7}
+
+  .hero{padding-top:44px;text-align:center}
+  .kicker{display:inline-block;font-size:12px;font-weight:900;letter-spacing:3px;color:#fff;
+    background:var(--blue);border:var(--line);border-radius:999px;padding:6px 16px;box-shadow:3px 3px 0 var(--ink)}
+  h1.title{margin-top:20px;font-size:38px;line-height:1.25;font-weight:900;letter-spacing:1px;
+    text-shadow:3px 3px 0 #f4c0d1}
+  .title .hl{color:var(--pink)}
+  .sub{margin-top:14px;font-size:13.5px;line-height:1.9;color:#6d4557;padding:0 6px}
+  .stickerrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+  .sticker{font-size:12px;font-weight:900;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;
+    background:#fff;box-shadow:2px 2px 0 var(--ink)}
+  .gender{margin-top:30px;text-align:center}
+  .gender p{font-size:13px;font-weight:900;margin-bottom:12px}
+  .gbtns{display:flex;gap:10px;justify-content:center}
+  .gbtn{flex:1;max-width:120px;padding:12px 0;border:var(--line);border-radius:12px;background:#fff;
+    color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
+  .gbtn.sel{background:var(--ink);color:#fff}
+  .gallery{margin-top:30px}
+  .gallery h2{font-size:16px;font-weight:900;margin-bottom:12px}
+  .ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .gitem{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 4px;text-align:center;
+    cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+  .gitem b{display:block;font-size:13px;font-weight:900;margin-top:2px}
+  .gitem span{font-size:10px;color:#8a5a72}
+
+  .modal{position:fixed;inset:0;background:rgba(26,26,26,.55);display:none;z-index:50;
+    justify-content:center;align-items:center;padding:24px}
+  .modal.on{display:flex}
+  .modal .card{width:100%;max-width:360px;padding:24px 20px;position:relative}
+  .modal .x{position:absolute;top:10px;right:12px;font-size:18px;font-weight:900;background:none;border:none;cursor:pointer;font-family:inherit}
+  .modal h3{font-size:22px;font-weight:900}
+  .modal .mt{font-size:13px;font-weight:900;color:var(--pink);margin-top:4px}
+  .modal p{font-size:13px;line-height:1.9;color:#6d4557;margin-top:10px}
+
+  .qtop{padding-top:30px}
+  .progress{height:16px;border:var(--line);border-radius:999px;background:#fff;overflow:hidden}
+  .bar{height:100%;background:var(--pink);transition:width .3s}
+  .qnum{margin-top:12px;font-size:12px;font-weight:900;color:#8a5a72}
+  .qtext{margin-top:6px;font-size:20px;font-weight:900;line-height:1.5}
+  .qhint{margin-top:4px;font-size:12px;font-weight:700;color:var(--blue)}
+  .opts{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+  .opt{padding:14px 16px;border:var(--line);border-radius:14px;background:#fff;
+    font-size:15px;font-weight:500;line-height:1.5;cursor:pointer;transition:.15s;box-shadow:3px 3px 0 var(--ink)}
+  .opt.sel{background:var(--ink);color:#fff}
+  .qnav{display:flex;gap:12px;margin-top:22px}
+  .back{flex:0 0 90px;padding:13px 0;border:var(--line);border-radius:14px;background:#fff;
+    color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
+  .next{flex:1;padding:13px 0;border:var(--line);border-radius:14px;font-size:16px;font-weight:900;
+    color:#fff;background:var(--pink);cursor:pointer;box-shadow:4px 4px 0 var(--ink);font-family:inherit}
+  .next.dis{background:#d8c7d2;box-shadow:4px 4px 0 #b9a8b3}
+
+  .locktag{margin-top:26px;text-align:center;font-size:12px;font-weight:900;color:#8a5a72}
+  .maincard{margin-top:14px;padding:26px 20px;text-align:center;position:relative;overflow:hidden}
+  .pct{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--blue);
+    border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+  .bigname{margin-top:12px;font-size:40px;font-weight:900;text-shadow:3px 3px 0 #f4c0d1}
+  .tagline{margin-top:8px;font-size:14px;font-weight:700;color:var(--pink)}
+  .combo{margin-top:14px;display:inline-block;font-size:13px;font-weight:900;color:var(--ink);
+    background:var(--amber);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .desc{margin-top:16px;font-size:14px;line-height:2;color:#6d4557}
+  .desc.locked{filter:blur(7px);user-select:none;pointer-events:none}
+  .hookrow{display:flex;gap:10px;margin-top:18px}
+  .hook{flex:1;border:2px solid var(--ink);border-radius:12px;padding:10px 6px;font-size:11px;font-weight:700;
+    background:#fff;text-align:center;line-height:1.6;box-shadow:3px 3px 0 var(--ink)}
+  .hook b{display:block;font-size:14px;font-weight:900;letter-spacing:3px;color:var(--pink)}
+  .unlockbox{margin-top:20px;border:2.5px dashed var(--ink);border-radius:16px;background:#fff;padding:22px 18px;text-align:center}
+  .unlockbox h3{font-size:17px;font-weight:900}
+  .modlist{margin-top:12px;text-align:left;display:inline-block;font-size:13px;font-weight:500;line-height:2.05;color:#4d2d3c}
+  .codein{margin-top:14px;display:flex;gap:10px}
+  .codein input{flex:1;padding:12px;border:var(--line);border-radius:12px;background:#fff;color:var(--ink);
+    font-size:15px;font-weight:700;text-align:center;letter-spacing:2px;outline:none}
+  .codein button{padding:0 18px;border:var(--line);border-radius:12px;font-weight:900;color:#fff;
+    background:var(--pink);cursor:pointer;font-size:14px;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .errmsg{margin-top:8px;font-size:12px;color:#a32d2d;font-weight:700;min-height:16px}
+
+  .bars{margin-top:24px}
+  .bars h3,.sec-h{font-size:16px;font-weight:900;margin-bottom:12px}
+  .brow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .bname{flex:0 0 56px;font-size:12px;font-weight:700}
+  .btrack{flex:1;height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+  .bfill{height:100%;transition:width .8s ease}
+  .bpct{flex:0 0 42px;font-size:12px;font-weight:900;text-align:right}
+  .fullcard{margin-top:16px;padding:20px 18px}
+  .fullcard h4{font-size:17px;font-weight:900}
+  .fullcard .t{font-size:12px;font-weight:700;color:var(--pink);margin-top:2px}
+  .fullcard p{font-size:13.5px;line-height:2;color:#4d2d3c;margin-top:10px;white-space:pre-line}
+  .compat{display:flex;gap:12px;margin-top:16px}
+  .cbest,.cworst{flex:1;border:2px solid var(--ink);border-radius:14px;padding:14px;font-size:12.5px;
+    font-weight:500;line-height:1.8;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+  .cbest b{color:#0f6e56}.cworst b{color:#a32d2d}
+  .letter{margin-top:16px;padding:22px 20px;background:var(--ink);color:#fbeaf0;border:var(--line);
+    border-radius:16px;box-shadow:4px 4px 0 var(--pink)}
+  .letter h4{font-size:15px;font-weight:900;color:var(--amber)}
+  .letter p{font-size:13.5px;line-height:2.1;margin-top:10px;white-space:pre-line}
+  .letter .sig{margin-top:10px;font-size:12px;font-weight:900;color:#f4c0d1;text-align:right}
+  .badge{display:inline-block;margin-top:14px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;
+    font-size:12px;font-weight:900;background:var(--amber);box-shadow:2px 2px 0 var(--ink)}
+  .posterbox{margin-top:22px;border:2.5px dashed var(--ink);border-radius:16px;background:#fff;padding:20px 18px;text-align:center}
+  .posterbox h3{font-size:16px;font-weight:900;color:var(--pink)}
+  .posterbox p{margin-top:6px;font-size:12px;font-weight:500;color:#6d4557;line-height:1.8}
+  #posterCanvas{display:none}
+  .pbtns{display:flex;gap:12px;margin-top:14px}
+  .pbtn{flex:1;padding:12px 0;border:var(--line);border-radius:12px;font-size:14px;font-weight:900;
+    color:#fff;background:var(--pink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
+  .pbtn.ghost{background:#fff;color:var(--ink)}
+  .retest{margin-top:26px;text-align:center}
+  .retest a{color:#8a5a72;font-size:13px;font-weight:700;text-decoration:underline}
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);padding:12px 24px;
+    border:var(--line);border-radius:12px;background:var(--amber);color:var(--ink);font-size:14px;font-weight:900;
+    opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:3px 3px 0 var(--ink)}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <span class="deco" style="top:18px;left:22px;color:var(--blue);font-size:18px;">✦</span>
+  <span class="deco" style="top:70px;right:26px;color:var(--pink);font-size:14px;">★</span>
+  <span class="deco" style="top:150px;left:8px;color:var(--amber);font-size:12px;">✦</span>
+
+  <section id="pg-home" class="page">
+    <div class="hero">
+      <span class="kicker">TWELVE KEI · 2026</span>
+      <h1 class="title">你属于哪一系的<br><span class="hl">情感人设</span>？</h1>
+      <p class="sub">重力、浮力、电波、深海、月光、地雷、<br>郁娇、傲沉、清醒、守护、依赖、轻浮——<br>十二种现代恋爱氛围人格。</p>
+      <div class="stickerrow">
+        <span class="sticker">20 道题</span>
+        <span class="sticker">132 种称号</span>
+        <span class="sticker">专属海报</span>
+      </div>
+    </div>
+    <div class="gender">
+      <p>先确认你的性别（报告文案会更贴合你）</p>
+      <div class="gbtns">
+        <button class="gbtn" data-g="F">女生</button>
+        <button class="gbtn" data-g="M">男生</button>
+        <button class="gbtn" data-g="X">保密</button>
+      </div>
+    </div>
+    <button id="goStart" class="btn dis">开始测试 →</button>
+    <p class="note">约需 3 分钟 · 主系免费看 · 完整版报告凭兑换码解锁</p>
+    <div class="gallery">
+      <h2>🗂 十二系图鉴（点开看一眼）</h2>
+      <div class="ggrid" id="ggrid"></div>
+    </div>
+  </section>
+
+  <section id="pg-quiz" class="page">
+    <div class="qtop">
+      <div class="progress"><div class="bar" id="pbar"></div></div>
+      <div class="qnum" id="qnum"></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qhint" id="qhint"></div>
+      <div class="opts" id="opts"></div>
+      <div class="qnav">
+        <button class="back" id="qback">← 上题</button>
+        <button class="next dis" id="qnext">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="pg-result" class="page">
+    <div class="locktag" id="locktag">· 主系已锁定 ·</div>
+    <div class="card maincard" id="maincard">
+      <span class="pct" id="rpct"></span>
+      <div class="bigname" id="rname"></div>
+      <div class="tagline" id="rtag"></div>
+      <div class="combo" id="rcombo"></div>
+      <div class="desc locked" id="rdesc"></div>
+    </div>
+
+    <div id="lockedArea">
+      <div class="hookrow">
+        <div class="hook">你的速配系<b>？？？</b></div>
+        <div class="hook">你的雷区系<b>？？？</b></div>
+        <div class="hook">TA 眼里的你<b>？？？</b></div>
+      </div>
+      <div class="unlockbox">
+        <h3>🔓 完整版十二系报告</h3>
+        <div class="modlist">
+          📊 全部十二系占比可视化<br>
+          👀 TA 眼里的你（第三人称画像）<br>
+          ⚠️ 你的恋爱雷区（踩到就凉的那种）<br>
+          🎭 恋爱行为画像 · 聊天/吵架/安全感<br>
+          💌 主系+副系双解读 · 速配与雷区<br>
+          ✉️ 来自你主系的一封信<br>
+          🖼 专属 Y2K 海报，测完直接发
+        </div>
+        <div class="codein">
+          <input id="codeInput" placeholder="输入兑换码" autocomplete="off">
+          <button id="btnUnlock">解锁</button>
+        </div>
+        <div class="errmsg" id="errmsg"></div>
+      </div>
+      <p class="share note">兑换码在下单的店铺订单里查收<br>测完把主页分享给朋友对答案~</p>
+    </div>
+
+    <div id="fullArea" style="display:none">
+      <div class="bars"><h3>📊 你的十二系占比</h3><div id="barList"></div></div>
+      <div class="card fullcard" id="fullMain"></div>
+      <div class="card fullcard" id="fullEyes"></div>
+      <div class="card fullcard" id="fullMine"></div>
+      <div class="card fullcard" id="fullProfile"></div>
+      <div class="card fullcard" id="fullSub"></div>
+      <div class="compat" id="compat"></div>
+      <div class="card letter" id="letterBox"></div>
+      <span class="badge" id="gbadge"></span>
+      <div class="posterbox">
+        <h3>🖼 你的专属人设海报</h3>
+        <p>保存后发小红书/朋友圈，让朋友也测测</p>
+        <canvas id="posterCanvas"></canvas>
+        <div class="pbtns">
+          <button class="pbtn" id="btnPoster">保存海报</button>
+          <button class="pbtn ghost" id="btnCopy">复制分享文案</button>
+        </div>
+      </div>
+      <div class="retest"><a href="#" onclick="return restart()">重新测一次</a></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="card"><button class="x" onclick="closeModal()">✕</button>
+  <h3 id="mName"></h3><div class="mt" id="mTag"></div><p id="mDesc"></p>
+  <p style="font-weight:900;color:var(--ink);">测完解锁完整档案 →</p></div>
+</div>
+
+<script>
+/* ★★★ 改这里：你的小红书号和测试链接 ★★★ */
+const SHARE_ID = "@你的小红书号";
+const SITE_URL = "";
+
+/* ============ 十二系数据（原创文案） ============ */
+const KEI = {
+  zhongli:{name:"重力系",emoji:"🪐",color:"#e24b4a",tag:"爱到把人吸进轨道",noun:"轨道狂徒",adj:"吸附成瘾的",
+    teaser:"一旦认定一个人，轨道就不换了。",
+    full:"重力系的爱是「质量型」的——一旦认定一个人，整段人生的轨道都会为 TA 偏转。\n你不是随便开始的人，但开始之后极难结束。你会在对方随口提过的喜好里记下笔记，在深夜反复确认关系的安全性。\n你的爱越深，越容易把「占有」误认成「在乎」。记住：引力太强，星球也会被压碎。留一点缝隙，爱才透气。",
+    eyes:"在 TA 眼里，你是「温度计和备忘录的结合体」——TA 的小习惯你全记得，TA 的情绪变化你第一个察觉。同时 TA 也清楚：你记性好，翻旧账的效率同样很高。",
+    mine:"❗ 已读不回超过三小时\n❗ 回复语气突然变冷\n❗ 在别人面前拆你台",
+    profile:"聊天风格：高频长消息，事无巨细都想同步\n吵架模式：越吵越上头，翻旧账大战冠军\n安全感来源：及时回复 + 主动报备",
+    letter:"你知道吗，重力是唯一不会假装的力。\n我喜欢你的时候，连偏转都是诚实的。\n但今晚我想试试一件事：\n不追问、不翻记录，只是先说晚安。\n如果你也想接住这个星球，\n请记得，明天也要主动一点。",
+    best:"qingxing", worst:"fouli"},
+  fouli:{name:"浮力系",emoji:"🫧",color:"#378add",tag:"轻轻的，不留重量",noun:"自由气体",adj:"抓不住的",
+    teaser:"不刻意、不追问、不捆绑。",
+    full:"浮力系的恋爱观是「轻」：不刻意、不追问、不捆绑。你讨厌被安排、讨厌查岗式的关心，关系对你来说应该像呼吸一样自然。\n你的魅力在于松弛感——和你在一起，别人不用演。但「轻」是双刃剑：对方有时读不出你的在乎，误以为你不够爱。\n想留住重要的关系时，试着把那句「无所谓」换成一句具体的想念。",
+    eyes:"在 TA 眼里你像一阵不带伞的风——相处舒服、从不施压，但 TA 偶尔会慌：因为完全摸不准你到底有多在乎。你的「无所谓」是 TA 的失眠来源。",
+    mine:"❗ 查岗式关心（你在哪、跟谁）\n❗ 把「未来规划」挂在嘴边\n❗ 用冷暴力逼你表态",
+    profile:"聊天风格：随缘回复，但一开口就有梗\n吵架模式：不吵，直接物理消失\n安全感来源：不被追问的空间",
+    letter:"我是浮力，所以本来没什么想说的。\n但你今天问的那句「你是不是不爱我了」，\n我记下了。\n其实答案很简单：\n我的爱很轻，但它一直在这。\n下次见面，我会多说一句想念——\n就一句，你先别得意。",
+    best:"dianbo", worst:"yilai"},
+  dianbo:{name:"电波系",emoji:"📡",color:"#534ab7",tag:"和世界隔一层玻璃",noun:"电波幽灵",adj:"赛博脑洞的",
+    teaser:"你的频道很少人对得上。",
+    full:"电波系的人脑子里永远在跑另一套系统。你幽默、跳脱、联想能力惊人，聊天像开盲盒。\n但你的感受力藏在玻璃罩后面：别人以为你不走心，其实你只是用玩笑包装一切。深夜的哲学语录、突然的发疯文学，都是你真实的温度。\n你的课题是：找到一个愿意蹲下来听你收音的人，而不是永远隔着玻璃比手势。",
+    eyes:"在 TA 眼里你是行走的盲盒——上一秒哲学，下一秒发疯文学，没人知道你的脑内直播更新到第几集，但所有人都在追更。",
+    mine:"❗ 聊天只聊「正事」\n❗ 说你「想太多」「不正经」\n❗ 满嘴场面话和客套",
+    profile:"聊天风格：梗图轰炸 + 突然的长篇大论\n吵架模式：吵着吵着开始喻言喻语\n安全感来源：永远接得住你的梗",
+    letter:"检测到未发送信号 999 条。\n翻译如下：\n「你今天为什么只回了一个嗯」\n「我讲的那个梗其实很好笑」\n「以及，我有点喜欢你」。\n本台今日播报完毕。\n如果你听懂了，请回一句暗号：\n「今天的月亮也很电波」。",
+    best:"yueguang", worst:"dilei"},
+  shenhai:{name:"深海系",emoji:"🌊",color:"#185fa5",tag:"情绪沉在很深的地方",noun:"深海潜航员",adj:"情绪深水区的",
+    teaser:"表面平静，深处有洋流在运转。",
+    full:"深海系的人情绪浓度极高，但出口极窄。你习惯把不安沉下去、把在意藏起来，表面风平浪静，内心洋流汹涌。\n你爱的方式是「观察」：记住 TA 的作息、口味、语气变化，却很少开口说需要。\n深海最怕的是「没人下潜」。学着把一层情绪浮上来——哪怕只说一句「我今天有点低落」，也远比让对方猜高效一万倍。",
+    eyes:"在 TA 眼里你是深海——表面稳得可怕，情绪全在水下运转。懂你的人觉得你深情到吓人，不懂的人以为你根本不在乎。",
+    mine:"❗ 让你「别多想」「至于吗」\n❗ 在公开场合让你难堪\n❗ 忽冷忽热玩心跳",
+    profile:"聊天风格：字少，但句句有料\n吵架模式：沉默，攒够失望直接下潜\n安全感来源：不用开口就被读懂",
+    letter:"我在水下待了很久。\n久到习惯把「我很想你」\n沉到八百米以下。\n今天浮上来，只为说一句：\n我今天的海况不太好。\n不用修好它，\n陪我在水面上待一会就好。",
+    best:"shouhu", worst:"fouli"},
+  yueguang:{name:"月光系",emoji:"🌙",color:"#7f77dd",tag:"安静地照亮你",noun:"夜灯精",adj:"深夜发光的",
+    teaser:"总在别人最黑的夜里出现。",
+    full:"月光系是「氛围型恋人」：不吵、不闹、不索取，但你出现的时间点永远精准——对方崩溃时、失眠时、假装没事时。\n你的爱是低照度的，长久、温柔、不刺眼。可你有个隐藏问题：太擅长「照顾别人」，忘记申请被照顾。\n月亮也需要太阳。把你的疲惫说给值得的人听，这不是示弱，是给对方一个爱你的入口。",
+    eyes:"在 TA 眼里你是深夜的那盏灯——TA 最狼狈的时刻你都在，且从不以此邀功。TA 唯一的心结是：你怎么从来不喊累。",
+    mine:"❗ 把你的付出当理所当然\n❗ 一直麻烦你，却从不照顾你\n❗ 说你「太懂事」然后继续使唤",
+    profile:"聊天风格：稳、慢、句句妥帖\n吵架模式：先哄人，再讲理，最后自我消化\n安全感来源：长期稳定的在场感",
+    letter:"我亮了一整晚。\n不是给你看的——\n好吧，是给你看的。\n但我想请你记一件事：\n月光也会累，\n月亮也想被谁照亮一次。\n今晚换你来找我，好吗？\n就说一句「你睡了没」就行。",
+    best:"shenhai", worst:"qingfu"},
+  dilei:{name:"地雷系",emoji:"🧨",color:"#d4537e",tag:"踩到就爆炸，但引线上全写着爱你",noun:"地雷精",adj:"一点就炸的",
+    teaser:"你的爱与不安共用一根引线。",
+    full:"地雷系的敏感是刻在系统里的：已读不回、语气变化、头像更换，都会触发你的警报。\n你的「作」本质上是「在确认」——确认自己没有被丢下。脑内小剧场一天八十集，每一集主角都是 TA。\n但地雷系其实是最深情的一系：爆炸的所有能量，都来自「太在乎」。你的课题不是消灭敏感，而是找到那个愿意提前报备、主动拆弹的人。",
+    eyes:"在 TA 眼里你是「危险又迷人的矛盾体」——TA 能感觉到你每一秒都在意 TA 到不行，但也清楚：踩错一步就是核爆现场。",
+    mine:"❗ 已读不回（死刑）\n❗ 提前任（死缓）\n❗ 说你「太敏感」（当场引爆）",
+    profile:"聊天风格：秒回文学 + 深夜审讯\n吵架模式：对不起，但是你错了\n安全感来源：主动报备，提前交底",
+    letter:"我先声明，我爆炸跟你没关系——\n好吧，全是跟你有关系。\n每一场烟花都是「你看我还在吗」\n的另一种问法。\n今晚不炸了。\n今晚我只想听到你说：\n「我在，而且我不会走。」\n收到请回复，未回复视为又炸一次。",
+    best:"shouhu", worst:"aochen"},
+  yujiao:{name:"郁娇系",emoji:"🌫",color:"#0f6e56",tag:"阴天里偷偷开心",noun:"阴天小猫",adj:"雨带暂停的",
+    teaser:"把眼泪调成静音。",
+    full:"郁娇系的人是「阴天体质」：情绪容易阴，但阴里藏着细软的期待。你嘴上说「没关系」，身体却在等一个被哄的信号。\n你不擅长主动索取关心，只会加大自我消化。可怕的是，消化着消化着，就把自己腌成了委屈本身。\n郁娇的救赎不是变开朗，而是遇到一个会掀开你伞的人——TA 明明看见你下雨了，却假装陪你淋。",
+    eyes:"在 TA 眼里你是阴天——嘴上永远「没事」，但 TA 明明看见你眼眶红了。会哄的人觉得你心软到可爱，不会哄的人被你的沉默折磨到失眠。",
+    mine:"❗ 问你「怎么了」然后不等回答\n❗ 把你的退让当成没事\n❗ 大事化小、糊弄你",
+    profile:"聊天风格：打字删了又删\n吵架模式：委屈内收，越想越委屈\n安全感来源：TA 主动掀开你的伞",
+    letter:"今天天气：阴，局部有我。\n「没事」的意思是很有事，\n「随便」的意思是快来问我。\n我知道我的说明书很难读，\n但如果你愿意再翻一页——\n我会偷偷开心很久很久。\n这封信本来就是证据。",
+    best:"shouhu", worst:"qingfu"},
+  aochen:{name:"傲沉系",emoji:"♟",color:"#ba7517",tag:"嘴硬，心软，输赢心重",noun:"傲娇战士",adj:"嘴硬心软的",
+    teaser:"你先低头会死，但对方不回头你也会。",
+    full:"傲沉系的核心配置是「嘴硬心软 + 输赢心爆棚」。冷战时你比谁都狠，深夜里你比谁都翻聊天记录。\n你要的从来不是赢，是「对方先来」。可感情里没有裁判，只有两个都在等哨声的运动员。\n傲沉的浪漫解法：把「哼」翻译成「我难过」，把「随便你」翻译成「哄我」。能听懂这套密码的人，就是你的天选。",
+    eyes:"在 TA 眼里你是嘴硬协会终身会员——TA 早就看穿你的「哼」=「哄我」，你的「随便」=「不许真随便」。虽然累，但 TA 偏偏吃这套。",
+    mine:"❗ 真的相信你说的「随便」\n❗ 让你先低头\n❗ 在外人面前不给你面子",
+    profile:"聊天风格：短句、冷淡、等你先来\n吵架模式：冷战锦标赛冠军选手\n安全感来源：TA 先低头，且知道你没真生气",
+    letter:"写这封信不代表我在意你。\n只是刚好路过，刚好有空，\n刚好想把以下事实记录在案：\n「哼」＝哄我，「随便」＝不许真随便，\n「你去忙吧」＝你要是敢走试试。\n本协会保留最终解释权。\n还有……你今天迟到了四分钟。",
+    best:"yilai", worst:"qingfu"},
+  qingxing:{name:"清醒系",emoji:"❄️",color:"#1d9e75",tag:"恋爱不影响我打怪",noun:"人间清醒",adj:"自带测谎的",
+    teaser:"复盘感情像复盘项目。",
+    full:"清醒系是恋爱里的「天花板观察者」：你永远知道自己在哪一步、对方是什么成分、这段关系值多少。\n你不情绪化，但也不太会「沉浸」。有人嫌你太理性，像在做尽职调查。\n其实你的清醒是一层保护壳——壳里那个想被无理由偏爱的人，一直在。允许自己偶尔不清醒，是清醒系的终极浪漫。",
+    eyes:"在 TA 眼里你是恋爱里的灭霸——一个响指把所有粉红泡泡打得粉碎，然后冷静列出这段关系的利与弊。TA 又怕你，又离不开你的清醒。",
+    mine:"❗ 装醉装傻来套你的话\n❗ 情绪绑架（「你不爱我了」）\n❗ 感情问题拖着不解决",
+    profile:"聊天风格：逻辑清晰，直击要害\n吵架模式：就事论事，绝不翻旧账\n安全感来源：关系里没有模糊地带",
+    letter:"经系统分析，本报告全部属实。\n但有一项数据未公开：\n每当你说「没关系」的时候，\n我的后台都超载了。\n我懂所有的逻辑，\n唯独不太懂「被偏爱」。\n所以今晚允许我宕机一次——\n不用分析，只要你来。",
+    best:"zhongli", worst:"dilei"},
+  shouhu:{name:"守护系",emoji:"🛡",color:"#3b6d11",tag:"把自己活成你的后盾",noun:"人形后盾",adj:"自带结界的",
+    teaser:"你的爱不响，但永远在需要的位置上。",
+    full:"守护系的爱是「基础设施型」的：不轰烈、不表白，但对方加班你留灯、对方生病你备药、对方崩溃你兜底。\n你是所有系里最像「家」的人。但守护系有一个致命倾向：只出不进。你照顾所有人，却习惯性「报喜不报忧」。\n记住：让对方也守护你一次，关系才真正成立。你的柔软不该只存在于便利贴背面。",
+    eyes:"在 TA 眼里你是「人形安全区」——TA 的崩溃、狼狈、秘密都敢放你这里。TA 最大的心结是：怎么才能让你也当一次被保护的那个。",
+    mine:"❗ 让你的付出没有回音\n❗ 说你「管太多」\n❗ 你病了 TA 却赶着上班",
+    profile:"聊天风格：嘘寒问暖但不啰嗦\n吵架模式：先认错，问题放着也要护着人\n安全感来源：被需要的感觉",
+    letter:"我的技能栏里全是给别人用的：\n留灯、备药、兜底、报平安。\n今天想申请一个新技能：\n「被照顾」。\n第一次用，有点不熟练。\n你能不能别问我怎么了，\n就坐得离我近一点？\n近一点点就够了。",
+    best:"dilei", worst:"aochen"},
+  yilai:{name:"依赖系",emoji:"🧸",color:"#d85a30",tag:"你是我的充电桩",noun:"小橡皮糖",adj:"高频贴贴的",
+    teaser:"电量靠爱续航。",
+    full:"依赖系的情感逻辑很纯粹：喜欢就要贴贴，爱就要说出来，安全感来自高频确认。\n你的坦诚是稀缺品——从不玩若即若离，喜欢就是喜欢，全世界都可以知道。\n但把全部电量押在一个人身上是危险的。依赖系的升级路线不是「变得独立」，而是「多元供电」：朋友、爱好、自己，都该是充电口。",
+    eyes:"在 TA 眼里你是「高透明度恋人」——爱憎分明，秒回可爱，情绪全写在脸上。TA 完全不用猜，但 TA 也清楚：你的电量开关在 TA 手里。",
+    mine:"❗ 一整天失联\n❗ 说你「太黏人」\n❗ 让你等，还不解释",
+    profile:"聊天风格：早安晚安打卡式轰炸\n吵架模式：吵完立刻想和好\n安全感来源：高频确认 + 肢体接触",
+    letter:"电量提醒：本糖今日剩余 12%。\n低电量的意思是——\n想你了，想到有点蔫。\n我知道多插几个充电口更科学，\n但我的喜欢的意思是：\n第一优先插头只能是你。\n快来充一下，\n顺便再说一次晚安。",
+    best:"shouhu", worst:"fouli"},
+  qingfu:{name:"轻浮系",emoji:"🎈",color:"#ef9f27",tag:"风一吹就跑，但跑回来也很快",noun:"快乐小狗",adj:"永远上头的",
+    teaser:"热爱一切新鲜好玩的事。",
+    full:"轻浮系的「轻浮」是广义的：你热爱一切新鲜、好玩、不重要的事。恋爱对你来说先是「有意思」，再是「有意义」。\n你的优势是永远有梗、永远不腻、情绪恢复速度全十二系第一。\n你的软肋是「三分钟浓度」：开头轰轰烈烈，中途容易飘。当你遇到那个让你愿意「无聊着」的人——恭喜，那就是浮力系的天空引力。",
+    eyes:"在 TA 眼里你是快乐源泉本体——有你在就不会冷场。但 TA 偶尔盯着你笑着的脸想：你把什么都好玩化，是不是什么都不在乎？",
+    mine:"❗ 说你「不认真」「玩玩而已」\n❗ 强行上价值、谈人生规划\n❗ 把你的松弛当成随便",
+    profile:"聊天风格：永远有梗，气氛担当\n吵架模式：三句缓和气氛，五句承认错误\n安全感来源：新鲜感和共同兴趣",
+    letter:"今天盘点了一下我的快乐清单：\n新开的奶茶、好笑的视频、\n还有你。\n前两个我可以换，\n你不行。\n——喂，这句可是我的\n年度限定认真时刻，\n不准截图，除非你只发给我看。",
+    best:"dianbo", worst:"zhongli"}
+};
+const ORDER = ["zhongli","fouli","dianbo","shenhai","yueguang","dilei","yujiao","aochen","qingxing","shouhu","yilai","qingfu"];
+
+function comboTitle(m,s){
+  const M = KEI[m], S = KEI[s];
+  if(m===s) return "纯血"+M.noun+" · 浓度100%";
+  return S.adj + M.noun;
+}
+
+/* ============ 题库（原创 · 20题 · 6道多选） ============ */
+const QUESTIONS = [
+ {t:"深夜十二点，对方还没回你消息，你会——",m:false,o:[
+   {x:"疯狂翻 TA 的社交动态找线索",w:{dilei:2,yilai:1}},
+   {x:"假装没看见，TA 也别想找到我",w:{aochen:2,qingfu:1}},
+   {x:"直接一个电话过去问清楚",w:{qingxing:2,shouhu:1}},
+   {x:"无所谓，正好继续追我的剧",w:{fouli:2,dianbo:1}}]},
+ {t:"你理想中的约会频率是——",m:false,o:[
+   {x:"每天都要见面，见不到就难受",w:{yilai:2,zhongli:1}},
+   {x:"一周一次，有仪式感的固定安排",w:{yueguang:2,qingxing:1}},
+   {x:"想见就见，随缘不刻意",w:{fouli:2,dianbo:1}}]},
+ {t:"对方突然说「我们冷静一下吧」——",m:false,o:[
+   {x:"脑内已经上演 80 集分手大戏",w:{dilei:2,yujiao:1}},
+   {x:"「哦。」然后真的开始冷静复盘",w:{qingxing:2,shenhai:1}},
+   {x:"慌了，立刻道歉哄人",w:{yilai:2,shouhu:1}},
+   {x:"冷静就冷静，谁怕谁",w:{aochen:2,qingfu:1}}]},
+ {t:"以下哪些行为会让你心动？",m:true,o:[
+   {x:"记得我随口说过的小事",w:{yueguang:2,shouhu:1}},
+   {x:"在朋友面前大大方方承认我",w:{shouhu:2,zhongli:1}},
+   {x:"突然发搞笑表情包和梗图",w:{dianbo:2,fouli:1}},
+   {x:"有自己的节奏，不被我带着跑",w:{qingxing:2,aochen:1}}]},
+ {t:"你发了一条精心修的动态，对方半天没点赞——",m:false,o:[
+   {x:"是不是哪里讨厌我了？图有问题？",w:{dilei:2,yujiao:1}},
+   {x:"我也没发给 TA 看，无所谓",w:{qingxing:2,fouli:1}},
+   {x:"直接私聊 TA「快来夸我」",w:{qingfu:2,yilai:1}}]},
+ {t:"恋爱里你最受不了什么？",m:true,o:[
+   {x:"已读不回",w:{dilei:2,yilai:1}},
+   {x:"被安排、被规划人生",w:{fouli:2,dianbo:1}},
+   {x:"太黏，没有个人空间",w:{aochen:2,qingxing:1}},
+   {x:"感情淡得像白开水",w:{yujiao:2,yueguang:1}}]},
+ {t:"生日那天你希望对方——",m:false,o:[
+   {x:"准备惊喜，仪式感必须拉满",w:{yueguang:2,yilai:1}},
+   {x:"陪我就好，简单吃顿饭",w:{shouhu:1,qingxing:2}},
+   {x:"不记得也没关系，我自己安排",w:{fouli:2,aochen:1}}]},
+ {t:"和对方吵架后，你通常——",m:false,o:[
+   {x:"先服软，和好比什么都重要",w:{yilai:2,shouhu:1}},
+   {x:"冷战，等人来哄",w:{aochen:2,yujiao:1}},
+   {x:"就事论事，把问题摊开说",w:{qingxing:2,zhongli:1}},
+   {x:"吵着吵着开始说梗缓和气氛",w:{dianbo:2,qingfu:1}}]},
+ {t:"你的社交软件关注列表里，更多是——",m:false,o:[
+   {x:"对方的动态，翻来覆去地看",w:{zhongli:2,yilai:1}},
+   {x:"兴趣领域的内容，恋爱其次",w:{dianbo:2,fouli:1}},
+   {x:"什么都有一点，但都不沉迷",w:{qingxing:2,shenhai:1}}]},
+ {t:"对方特别忙，一周只能见一次，你会——",m:false,o:[
+   {x:"可以接受，各自忙碌也是一种默契",w:{yueguang:2,qingxing:1}},
+   {x:"嘴上说可以，心里疯狂计分",w:{dilei:2,yujiao:1}},
+   {x:"不行，忙不是理由",w:{yilai:2,zhongli:1}}]},
+ {t:"你觉得自己在恋爱里是——",m:true,o:[
+   {x:"付出更多的那个",w:{shouhu:2,yilai:1}},
+   {x:"更独立、更有主见的那个",w:{aochen:2,qingxing:1}},
+   {x:"情绪起伏更大的那个",w:{yujiao:2,dilei:1}},
+   {x:"更松弛、不太较真的那个",w:{fouli:2,dianbo:1}}]},
+ {t:"对方的前任被提了一下，你的反应是——",m:false,o:[
+   {x:"表面淡定，回头开始考古",w:{dilei:2,zhongli:1}},
+   {x:"直接问清楚，不留疙瘩",w:{qingxing:2,shouhu:1}},
+   {x:"没什么感觉，那是过去式",w:{aochen:2,fouli:1}}]},
+ {t:"你更容易被什么样的人吸引——",m:false,o:[
+   {x:"温柔稳定、能接住我所有情绪的",w:{shouhu:2,yilai:1}},
+   {x:"神秘、有点抓不住的",w:{yueguang:2,dianbo:1}},
+   {x:"阳光吵闹、永远有活力的",w:{qingfu:2,dianbo:1}},
+   {x:"聪明冷静、有自己世界的",w:{aochen:2,qingxing:1}}]},
+ {t:"手机相册里你们的相关内容——",m:false,o:[
+   {x:"聊天截图都舍不得删",w:{zhongli:2,yujiao:1}},
+   {x:"基本没什么存图，活在当下",w:{fouli:2,qingxing:1}},
+   {x:"有精选几张，都很好看",w:{yueguang:2,shenhai:1}}]},
+ {t:"哪种「被爱的方式」最戳你？",m:true,o:[
+   {x:"说很多很多爱我",w:{yilai:2,zhongli:1}},
+   {x:"行动上默默照顾我",w:{shouhu:2,yueguang:1}},
+   {x:"有趣，永远聊得来",w:{dianbo:2,fouli:1}},
+   {x:"尊重我的独立和边界",w:{aochen:2,qingxing:1}}]},
+ {t:"对方今晚加班，但说好一起吃饭——",m:false,o:[
+   {x:"等 TA，等多晚都等",w:{yilai:2,zhongli:1}},
+   {x:"先自己吃，顺便给 TA 留一份",w:{shouhu:2,yueguang:1}},
+   {x:"改天再约呗，无所谓",w:{fouli:2,qingfu:1}}]},
+ {t:"轰轰烈烈还是细水长流？",m:false,o:[
+   {x:"轰轰烈烈，要就全力以赴",w:{zhongli:2,yujiao:1}},
+   {x:"细水长流，稳稳的幸福",w:{yueguang:2,shouhu:1}},
+   {x:"都行，遇到什么人是什么样",w:{qingxing:2,fouli:1}}]},
+ {t:"朋友说你「谈这个恋爱好像变了个人」——",m:false,o:[
+   {x:"为爱改变怎么了",w:{yujiao:2,yilai:1}},
+   {x:"反思一下，但也只是反思",w:{qingxing:2,shenhai:1}},
+   {x:"我没变，是你们不懂",w:{aochen:2,dilei:1}},
+   {x:"变了就变了，好玩就行",w:{qingfu:2,dianbo:1}}]},
+ {t:"深夜 emo 的时候，你会——",m:false,o:[
+   {x:"越想越难过，开始怀疑一切",w:{yujiao:2,dilei:1}},
+   {x:"找人说话，说完整个人都好了",w:{yilai:2,qingfu:1}},
+   {x:"自己消化，明天又是新的一天",w:{qingxing:2,yueguang:1}},
+   {x:"突然开始写一些很哲学的东西",w:{dianbo:2,yueguang:1}}]},
+ {t:"你理想中的关系状态是——",m:true,o:[
+   {x:"紧紧缠绕，谁也离不开谁",w:{zhongli:2,yilai:1}},
+   {x:"各自优秀，又互相照亮",w:{yueguang:2,qingxing:1}},
+   {x:"像朋友一样轻松有趣",w:{dianbo:2,fouli:1}},
+   {x:"TA 守着我，我护着 TA",w:{shouhu:2,yilai:1}}]}
+];
+
+/* ============ 兑换码校验（与生成器同算法） ============ */
+const CS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function hash4(s){
+  let h = 7919;
+  for(let i=0;i<s.length;i++){ h = (h*131 + CS.indexOf(s.charAt(i)) + 7) & 0xFFFFFF; }
+  let out = "";
+  for(let i=0;i<4;i++){ out += CS.charAt((h >>> (5*i)) & 31); }
+  return out;
+}
+function validCode(code){
+  code = (code||"").trim().toUpperCase().replace(/\s/g,"");
+  if(!/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) return false;
+  return hash4(code.slice(0,4)) === code.slice(5);
+}
+
+/* ============ 流程 ============ */
+let gender = null, qi = 0, answers = [];
+const $ = id => document.getElementById(id);
+function show(pg){ document.querySelectorAll(".page").forEach(p=>p.classList.remove("on")); $("pg-"+pg).classList.add("on"); window.scrollTo(0,0); }
+
+(function(){
+  const g = $("ggrid");
+  ORDER.forEach(k=>{
+    const K = KEI[k];
+    const d = document.createElement("div");
+    d.className = "gitem";
+    d.innerHTML = "<span style='font-size:18px'>"+K.emoji+"</span><b>"+K.name+"</b><span>点击查看</span>";
+    d.onclick = ()=>{
+      $("mName").textContent = K.emoji+" "+K.name;
+      $("mTag").textContent = "「"+K.tag+"」";
+      $("mDesc").textContent = K.teaser;
+      $("modal").classList.add("on");
+    };
+    g.appendChild(d);
+  });
+})();
+function closeModal(){ $("modal").classList.remove("on"); }
+
+document.querySelectorAll(".gbtn").forEach(b=>b.addEventListener("click",()=>{
+  gender = b.dataset.g;
+  document.querySelectorAll(".gbtn").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");
+  $("goStart").classList.remove("dis");
+}));
+$("goStart").addEventListener("click",()=>{
+  if(!gender) return;
+  qi = 0; answers = QUESTIONS.map(()=>new Set());
+  show("quiz"); renderQ();
+});
+
+function renderQ(){
+  const q = QUESTIONS[qi];
+  $("pbar").style.width = ((qi)/QUESTIONS.length*100)+"%";
+  $("qnum").textContent = "Q"+(qi+1)+" / "+QUESTIONS.length;
+  $("qtext").textContent = q.t;
+  $("qhint").textContent = q.m ? "※ 可多选，最多选两项" : "";
+  const box = $("opts"); box.innerHTML = "";
+  q.o.forEach((op,idx)=>{
+    const d = document.createElement("div");
+    d.className = "opt" + (answers[qi].has(idx) ? " sel" : "");
+    d.textContent = op.x;
+    d.onclick = ()=>{
+      if(q.m){
+        if(answers[qi].has(idx)) answers[qi].delete(idx);
+        else { if(answers[qi].size>=2) return; answers[qi].add(idx); }
+        d.classList.toggle("sel");
+      } else {
+        answers[qi] = new Set([idx]);
+        box.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+        d.classList.add("sel");
+      }
+      $("qnext").classList.toggle("dis", answers[qi].size===0);
+    };
+    box.appendChild(d);
+  });
+  $("qnext").classList.toggle("dis", answers[qi].size===0);
+  $("qback").style.visibility = qi===0 ? "hidden" : "visible";
+  $("qnext").textContent = qi===QUESTIONS.length-1 ? "查看我的主系 →" : "下一题 →";
+}
+$("qnext").addEventListener("click",()=>{
+  if(answers[qi].size===0) return;
+  if(qi===QUESTIONS.length-1){ calc(); show("result"); }
+  else { qi++; renderQ(); }
+});
+$("qback").addEventListener("click",()=>{ if(qi>0){ qi--; renderQ(); } });
+
+let result = null;
+function calc(){
+  const score = {}; ORDER.forEach(k=>score[k]=0);
+  QUESTIONS.forEach((q,i)=> q.o.forEach((op,idx)=>{
+    if(answers[i].has(idx)) for(const k in op.w) score[k]+=op.w[k];
+  }));
+  const total = ORDER.reduce((s,k)=>s+score[k],0)||1;
+  const pct = ORDER.map(k=>({k,p:Math.round(score[k]/total*1000)/10}));
+  pct.sort((a,b)=>b.p-a.p);
+  result = {main:pct[0], sub:pct[1], list:pct};
+  renderLocked();
+}
+function renderLocked(){
+  const K = KEI[result.main.k];
+  $("rpct").textContent = "主系占比 "+result.main.p+"%";
+  $("rname").textContent = K.emoji+" "+K.name;
+  $("rname").style.textShadow = "3px 3px 0 "+K.color+"55";
+  $("rtag").textContent = "「"+K.tag+"」";
+  $("rcombo").textContent = "🏆 称号："+comboTitle(result.main.k,result.sub.k);
+  $("rdesc").textContent = K.full;
+  $("locktag").textContent = "· 主系已锁定 ·";
+  $("lockedArea").style.display = "block";
+  $("fullArea").style.display = "none";
+}
+function renderFull(){
+  const K = KEI[result.main.k], S = KEI[result.sub.k];
+  const you = gender==="F"?"小姐姐":gender==="M"?"小哥":"你";
+  const list = $("barList"); list.innerHTML = "";
+  result.list.forEach((r,i)=>{
+    const k = KEI[r.k];
+    const row = document.createElement("div"); row.className="brow";
+    row.innerHTML = '<span class="bname">'+k.emoji+" "+k.name+'</span>'+
+      '<div class="btrack"><div class="bfill" style="width:0;background:'+k.color+'"></div></div>'+
+      '<span class="bpct">'+r.p+'%</span>';
+    list.appendChild(row);
+    requestAnimationFrame(()=>{ setTimeout(()=>row.querySelector(".bfill").style.width = Math.max(r.p,3)+"%", 60+i*40); });
+  });
+  $("fullMain").innerHTML = "<h4>"+K.emoji+" 主系 · "+K.name+"</h4><div class='t'>「"+K.tag+"」· 占比 "+result.main.p+"%</div><p>"+K.full+"</p>";
+  $("fullEyes").innerHTML = "<h4>👀 TA 眼里的你</h4><div class='t'>第三人称视角 · 最真实的一面</div><p>"+K.eyes+"</p>";
+  $("fullMine").innerHTML = "<h4>⚠️ 你的恋爱雷区</h4><div class='t'>踩到任意一条，十二系集体爆炸</div><p>"+K.mine+"</p>";
+  $("fullProfile").innerHTML = "<h4>🎭 恋爱行为画像</h4><div class='t'>聊天 · 吵架 · 安全感</div><p>"+K.profile+"</p>";
+  $("fullSub").innerHTML = "<h4>"+S.emoji+" 副系 · "+S.name+"</h4><div class='t'>「"+S.tag+"」· 占比 "+result.sub.p+"% · 调和你的主系</div><p>"+S.full+"</p>";
+  const B = KEI[K.best], W = KEI[K.worst];
+  $("compat").innerHTML =
+    '<div class="cbest">💚 <b>速配系 · '+B.name+'</b><br>'+B.tag+'。你们的关系像「'+K.tag+'」遇上「'+B.tag+'」，互补且长久。</div>'+
+    '<div class="cworst">⚠️ <b>雷区系 · '+W.name+'</b><br>'+W.tag+'。不是不能在一起，是你们都擅长把对方逼成小剧场演员。</div>';
+  $("letterBox").innerHTML = "<h4>✉️ 来自"+K.name+"的一封信</h4><p>"+K.letter+"</p><div class='sig'>—— 你的"+K.name+"本体</div>";
+  $("gbadge").textContent = "🏆 "+you+"的认证称号："+comboTitle(result.main.k,result.sub.k)+" · TWELVE KEI 2026";
+}
+function drawPoster(){
+  const K = KEI[result.main.k], S = KEI[result.sub.k], B = KEI[K.best];
+  const c = $("posterCanvas"); c.width = 720; c.height = 960;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fbeaf0"; x.fillRect(0,0,720,960);
+  x.fillStyle = "#378add"; x.font = "900 34px sans-serif"; x.fillText("✦",60,90);
+  x.fillStyle = "#ef9f27"; x.fillText("★",650,120); x.fillText("✦",80,880);
+  x.fillStyle = "#d4537e"; x.fillText("★",600,850);
+  x.textAlign = "center";
+  x.fillStyle = "#1a1a1a";
+  x.font = "900 30px sans-serif"; x.fillText("TWELVE KEI · 2026",360,110);
+  x.font = "500 26px sans-serif"; x.fillText("我的情感人设称号",360,160);
+  x.fillStyle = "#fff"; x.strokeStyle = "#1a1a1a"; x.lineWidth = 6;
+  x.beginPath(); x.roundRect(90,210,540,150,18); x.fill(); x.stroke();
+  x.shadowColor = "#1a1a1a"; x.shadowOffsetX = 8; x.shadowOffsetY = 8; x.shadowBlur = 0;
+  x.fillStyle = "#fff"; x.beginPath(); x.roundRect(90,210,540,150,18); x.fill();
+  x.shadowColor = "transparent";
+  x.fillStyle = "#d4537e"; x.font = "900 40px sans-serif";
+  x.fillText(comboTitle(result.main.k,result.sub.k),360,290);
+  x.fillStyle = "#1a1a1a"; x.font = "500 24px sans-serif";
+  x.fillText(K.emoji+" 主系 "+K.name+" · "+result.main.p+"%",360,335);
+  result.list.slice(0,3).forEach((r,i)=>{
+    const k = KEI[r.k], y = 420+i*100;
+    x.fillStyle = "#fff"; x.strokeStyle = "#1a1a1a"; x.lineWidth = 5;
+    x.beginPath(); x.roundRect(110,y,500,74,14); x.fill(); x.stroke();
+    x.textAlign = "left"; x.fillStyle = "#1a1a1a"; x.font = "900 28px sans-serif";
+    x.fillText(k.emoji+" "+k.name,140,y+46);
+    x.fillStyle = k.color;
+    x.beginPath(); x.roundRect(420,y+38,Math.max(r.p*3.4,10),20,10); x.fill();
+    x.fillStyle = "#1a1a1a"; x.font = "900 24px sans-serif";
+    x.fillText(r.p+"%",650,y+46);
+    x.textAlign = "center";
+  });
+  x.fillStyle = "#1d9e75"; x.font = "900 28px sans-serif";
+  x.fillText("速配系："+B.emoji+" "+B.name,360,750);
+  x.fillStyle = "#6d4557"; x.font = "500 24px sans-serif";
+  x.fillText(SHARE_ID+" · 测你的十二系",360,820);
+  if(SITE_URL){ x.fillStyle = "#8a5a72"; x.font = "500 22px sans-serif"; x.fillText(SITE_URL,360,866); }
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  setTimeout(()=>t.classList.remove("on"),1800);
+}
+$("btnPoster").addEventListener("click",()=>{
+  drawPoster();
+  const a = document.createElement("a");
+  a.download = "十二系人设海报_"+KEI[result.main.k].name+".png";
+  a.href = $("posterCanvas").toDataURL("image/png");
+  a.click();
+  toast("海报已保存");
+});
+$("btnCopy").addEventListener("click",()=>{
+  const K = KEI[result.main.k], S = KEI[result.sub.k], B = KEI[K.best];
+  const txt = "我测出了「"+comboTitle(result.main.k,result.sub.k)+"」（"+K.emoji+K.name+"×"+S.emoji+S.name+"）！速配系是"+B.emoji+B.name+
+    "。你的十二系情感人设是什么？测起来👇"+(SITE_URL?" "+SITE_URL:"");
+  const done = ()=>toast("文案已复制，去发吧");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{fallbackCopy(txt);done();});
+  } else { fallbackCopy(txt); done(); }
+});
+function fallbackCopy(t){
+  const ta = document.createElement("textarea");
+  ta.value = t; document.body.appendChild(ta);
+  ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+}
+$("btnUnlock").addEventListener("click",()=>{
+  const v = $("codeInput").value;
+  if(validCode(v)){
+    localStorage.setItem("unlock12kei","1");
+    $("errmsg").textContent = "";
+    $("locktag").textContent = "· 已解锁完整报告 ·";
+    $("lockedArea").style.display = "none";
+    $("fullArea").style.display = "block";
+    renderFull();
+  } else {
+    $("errmsg").textContent = "兑换码无效，请检查是否输错（下单订单内可查）";
+  }
+});
+$("codeInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btnUnlock").click(); });
+function restart(){
+  gender = null;
+  document.querySelectorAll(".gbtn").forEach(x=>x.classList.remove("sel"));
+  $("goStart").classList.add("dis");
+  show("home");
+  return false;
+}
+show("home");
+</script>
+</body>
+</html>
